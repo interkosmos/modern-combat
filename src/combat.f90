@@ -1,4 +1,7 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat
+    !! Driver library for Modern Combat IV.
     use :: combat_clock
     use :: combat_command
     use :: combat_const

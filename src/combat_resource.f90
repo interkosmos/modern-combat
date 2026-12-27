@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_resource
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use :: combat_clock, only: CLOCK_TICKS_PER_SECOND

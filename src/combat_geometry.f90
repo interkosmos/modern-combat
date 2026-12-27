@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_geometry
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use :: combat_const, only: CONST_TAU

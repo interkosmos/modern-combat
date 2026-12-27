@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_log
     use, intrinsic :: iso_fortran_env, only: stderr => error_unit, stdout => output_unit
     use :: combat_clock

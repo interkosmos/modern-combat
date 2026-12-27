@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_gorn
     use :: combat_clock, only: CLOCK_TICKS_PER_SECOND
     use :: combat_const

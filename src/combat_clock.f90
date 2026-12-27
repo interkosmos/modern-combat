@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_clock
     use :: combat_kind
     implicit none (type, external)

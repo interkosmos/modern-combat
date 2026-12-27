@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_weapon
     use :: combat_clock
     use :: combat_const

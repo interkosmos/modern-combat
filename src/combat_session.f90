@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_session
     use :: combat_clock
     use :: combat_command

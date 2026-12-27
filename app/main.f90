@@ -1,4 +1,7 @@
+! Author:  Philipp Engel
+! Licence: ISC
 program main
+    !! Server of Modern Combat IV.
     use :: combat
     implicit none (type, external)
 

@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_const
     use :: combat_kind
     implicit none (type, external)

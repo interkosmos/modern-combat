@@ -1,3 +1,5 @@
+! Author:  Philipp Engel
+! Licence: ISC
 module combat_event
     use, intrinsic :: iso_c_binding
     use :: combat_kind
