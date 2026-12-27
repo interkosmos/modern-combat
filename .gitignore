@@ -1,0 +1,11 @@
+.git/
+build/
+dist/
+dump/
+env/
+
+*.a
+*.mod
+*.o
+*.so
+*.swp

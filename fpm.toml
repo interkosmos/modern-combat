@@ -1,0 +1,26 @@
+name        = "combat"
+version     = "1.0.0"
+description = "Reimplementation of the CDC Cyber real-time multiplayer game COMBAT in Fortran 2023"
+
+[build]
+auto-executables = false
+auto-examples    = false
+auto-tests       = false
+
+link = ["event"]
+
+[fortran]
+implicit-typing   = false
+implicit-external = false
+source-form       = "free"
+
+[library]
+source-dir = "src"
+
+[install]
+library = false
+
+[[executable]]
+name       = "combat-server"
+source-dir = "app"
+main       = "main.f90"
