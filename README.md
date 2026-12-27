@@ -18,7 +18,8 @@ The reimplementation has the following requirements:
 
 * Unix-like operating system (Linux, BSD, macOS)
 * Fortran 2023 compiler (GNU, LLVM, Intel)
-* _libevent_ 2.x and optionally _pkg-config_
+* libevent 2.x with development headers
+* pkg-config (optional)
 * POSIX Make or Fortran Package Manager (FPM)
 * Netcat
 * OpenSSH for remote connections

@@ -6,7 +6,7 @@ module combat_type
     implicit none (type, external)
     private
 
-    type, public :: dayfile_type
+    type, public :: dayfile_entry_type
         character(CONST_NAME_LEN) :: name         = ' '
         character(10)             :: time_on      = ' '
         character(10)             :: time_off     = ' '
@@ -16,7 +16,7 @@ module combat_type
         integer(i4)               :: kills        = 0_i4
         integer(i4)               :: terminal     = 0_i4
         logical                   :: pending_time = .false.
-    end type dayfile_type
+    end type dayfile_entry_type
 
     type, public :: gorn_type
         integer(i8) :: last_update  =  0_i8
@@ -76,10 +76,10 @@ module combat_type
     end type ship_type
 
     type, public :: world_type
-        integer(i4)        :: dayfiles_head                   = 0_i4
-        logical            :: has_gorns                       = .false.
-        type(dayfile_type) :: dayfiles(CONST_DAYFILE_ENTRIES) = dayfile_type()
-        type(gorn_type)    :: gorns(CONST_GORN_BASES)         = gorn_type()
-        type(ship_type)    :: ships(CONST_MAX_SHIPS)          = ship_type()
+        integer(i4)              :: dayfile_head                   = 0_i4
+        logical                  :: has_gorns                      = .false.
+        type(dayfile_entry_type) :: dayfile(CONST_DAYFILE_ENTRIES) = dayfile_entry_type()
+        type(gorn_type)          :: gorns(CONST_GORN_BASES)        = gorn_type()
+        type(ship_type)          :: ships(CONST_MAX_SHIPS)         = ship_type()
     end type world_type
 end module combat_type

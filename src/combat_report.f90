@@ -253,22 +253,22 @@ contains
             call report_add(report, 'SP STA KL TER USERNUM   TIME ON   TIME OFF    COMMANDERS NAME')
         end if
 
-        if (world%dayfiles_head == 0) return
+        if (world%dayfile_head == 0) return
 
-        slot = world%dayfiles_head
+        slot = world%dayfile_head
 
-        do i = 1, size(world%dayfiles)
-            associate (dayfile => world%dayfiles(slot))
-                if (dayfile%ship == 0) exit
+        do i = 1, size(world%dayfile)
+            associate (entry => world%dayfile(slot))
+                if (entry%ship == 0) exit
 
                 write (line, '(i2, 1x, a3, 1x, i2, 1x, o3, 1x, a7, 2(1x, a10), 1x, a20)') &
-                    dayfile%ship, dayfile%state, dayfile%kills, dayfile%terminal, dayfile%user, &
-                    dayfile%time_on, dayfile%time_off, dayfile%name
+                    entry%ship, entry%state, entry%kills, entry%terminal, entry%user, &
+                    entry%time_on, entry%time_off, entry%name
 
                 call report_add(report, line(:64), preserve=.true.)
             end associate
 
-            slot = modulo(slot - 2, size(world%dayfiles)) + 1
+            slot = modulo(slot - 2, size(world%dayfile)) + 1
         end do
     end subroutine report_dayfile
 

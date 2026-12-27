@@ -56,7 +56,7 @@ contains
         if (len_trim(name) == 0 .or. len_trim(name) > CONST_NAME_LEN .or. time < 0_i8) return
 
         if (present(timestamp)) then
-            if (len_trim(timestamp) > len(world%dayfiles(1)%time_on)) return
+            if (len_trim(timestamp) > len(world%dayfile(1)%time_on)) return
         end if
 
         ! Explicit draw order matches the original: radius followed by heading.
@@ -79,18 +79,18 @@ contains
         world%ships(ship)%name   = name
         world%ships(ship)%active = .true.
 
-        world%dayfiles_head = modulo(world%dayfiles_head, size(world%dayfiles)) + 1
+        world%dayfile_head = modulo(world%dayfile_head, size(world%dayfile)) + 1
 
-        old_ship = world%dayfiles(world%dayfiles_head)%ship
+        old_ship = world%dayfile(world%dayfile_head)%ship
 
         if (old_ship >= 1 .and. old_ship <= size(world%ships)) then
-            if (world%ships(old_ship)%dayfile_slot == world%dayfiles_head) world%ships(old_ship)%dayfile_slot = 0
+            if (world%ships(old_ship)%dayfile_slot == world%dayfile_head) world%ships(old_ship)%dayfile_slot = 0
         end if
 
-        world%dayfiles(world%dayfiles_head) = dayfile_type(name=name, ship=ship)
-        if (present(timestamp)) world%dayfiles(world%dayfiles_head)%time_on = timestamp
+        world%dayfile(world%dayfile_head) = dayfile_entry_type(name=name, ship=ship)
+        if (present(timestamp)) world%dayfile(world%dayfile_head)%time_on = timestamp
 
-        world%ships(ship)%dayfile_slot = world%dayfiles_head
+        world%ships(ship)%dayfile_slot = world%dayfile_head
 
         status = WORLD_OK
     end subroutine world_admit
@@ -104,23 +104,23 @@ contains
         integer(i4) :: slot
 
         if (ship < 1 .or. ship > size(world%ships)) return
-        if (len_trim(state) > len(world%dayfiles(1)%state)) return
+        if (len_trim(state) > len(world%dayfile(1)%state)) return
 
         if (present(timestamp)) then
-            if (len_trim(timestamp) > len(world%dayfiles(1)%time_off)) return
+            if (len_trim(timestamp) > len(world%dayfile(1)%time_off)) return
         end if
 
         slot = world%ships(ship)%dayfile_slot
-        if (slot < 1 .or. slot > size(world%dayfiles)) return
+        if (slot < 1 .or. slot > size(world%dayfile)) return
 
-        associate (dayfile => world%dayfiles(slot))
-            if (dayfile%ship /= ship .or. dayfile%name /= world%ships(ship)%name) return
+        associate (entry => world%dayfile(slot))
+            if (entry%ship /= ship .or. entry%name /= world%ships(ship)%name) return
 
-            dayfile%state        = state
-            dayfile%kills        = world%ships(ship)%kills
-            dayfile%pending_time = .not. present(timestamp)
+            entry%state        = state
+            entry%kills        = world%ships(ship)%kills
+            entry%pending_time = .not. present(timestamp)
 
-            if (present(timestamp)) dayfile%time_off = timestamp
+            if (present(timestamp)) entry%time_off = timestamp
         end associate
     end subroutine world_dayfile_depart
 
@@ -151,7 +151,7 @@ contains
         if (attacker < 1 .or. attacker > size(world%ships)) return
 
         if (present(timestamp)) then
-            if (len_trim(timestamp) > len(world%dayfiles(1)%time_off)) return
+            if (len_trim(timestamp) > len(world%dayfile(1)%time_off)) return
         end if
 
         if (attacker >= 10) then
@@ -160,18 +160,18 @@ contains
             write (state, '("DD", i1)') attacker
         end if
 
-        world%dayfiles_head = modulo(world%dayfiles_head, size(world%dayfiles)) + 1
+        world%dayfile_head = modulo(world%dayfile_head, size(world%dayfile)) + 1
 
-        associate (dayfile => world%dayfiles(world%dayfiles_head))
-            old_ship = dayfile%ship
+        associate (entry => world%dayfile(world%dayfile_head))
+            old_ship = entry%ship
 
             if (old_ship >= 1 .and. old_ship <= size(world%ships)) then
-                if (world%ships(old_ship)%dayfile_slot == world%dayfiles_head) then
+                if (world%ships(old_ship)%dayfile_slot == world%dayfile_head) then
                     world%ships(old_ship)%dayfile_slot = 0
                 end if
             end if
 
-            dayfile = dayfile_type( &
+            entry = dayfile_entry_type( &
                 ship     = base + CONST_GORN_SHIP_OFFSET, &
                 state    = state, &
                 kills    = world%gorns(base)%kills, &
@@ -180,8 +180,8 @@ contains
                 time_on  = ' UNKNOWN  ' &
             )
 
-            dayfile%pending_time = .not. present(timestamp)
-            if (present(timestamp)) dayfile%time_off = timestamp
+            entry%pending_time = .not. present(timestamp)
+            if (present(timestamp)) entry%time_off = timestamp
         end associate
     end subroutine world_dayfile_gorn
 
@@ -191,14 +191,14 @@ contains
 
         integer(i4) :: i
 
-        if (len_trim(timestamp) > len(world%dayfiles(1)%time_off)) return
+        if (len_trim(timestamp) > len(world%dayfile(1)%time_off)) return
 
-        do i = 1, size(world%dayfiles)
-            associate (dayfile => world%dayfiles(i))
-                if (.not. dayfile%pending_time) cycle
+        do i = 1, size(world%dayfile)
+            associate (entry => world%dayfile(i))
+                if (.not. entry%pending_time) cycle
 
-                dayfile%time_off     = timestamp
-                dayfile%pending_time = .false.
+                entry%time_off     = timestamp
+                entry%pending_time = .false.
             end associate
         end do
     end subroutine world_dayfile_time
@@ -266,14 +266,12 @@ contains
         integer(i8)         :: step
         type(gorn_hit_type) :: hit
         type(gorn_log_type) :: log
-        type(world_type) :: next
+        type(world_type)    :: next
 
         status = WORLD_ERROR
-        if (present(hits)) hits = gorn_log_type()
         if (time < 0_i8) return
 
         next = world
-        log  = gorn_log_type()
 
         if (.not. any(next%ships%active)) then
             call advance_empty(next, time, rc)

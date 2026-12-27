@@ -70,13 +70,9 @@ contains
         depart = .false.
         status = COMMAND_INVALID
 
-        if (present(departure_reason)) departure_reason = COMMAND_DEPART_NONE
-
-        shot_log   = weapon_log_type()
-        attack_log = gorn_log_type()
-
         if (present(hits)) hits = shot_log
         if (present(gorn_hits)) gorn_hits = attack_log
+        if (present(departure_reason)) departure_reason = COMMAND_DEPART_NONE
 
         if (len_trim(line) > len(text)) return
         if (ship < 1 .or. ship > size(world%ships)) return
