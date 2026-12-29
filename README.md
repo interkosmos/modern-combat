@@ -10,7 +10,7 @@ and modified for [MECC Timesharing System](https://en.wikipedia.org/wiki/MECC) (
 **Modern Combat IV** is a reimplementation of the game in Fortran 2023, based on the original source. The modernised
 version keeps established commands, game rules, wording, spelling errors, and report columns where they can be
 determined. The new version replaces CDC-specific storage and networking with a single Fortran server based on
-_libevent_, and corrects numerical errors such as update-dependent motion.
+[libevent](https://libevent.org/), and corrects numerical errors such as update-dependent motion.
 
 ## Requirements
 

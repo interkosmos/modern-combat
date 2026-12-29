@@ -398,9 +398,9 @@ contains
         character(*), intent(in) :: line
 
         character(CONST_COMMAND_LEN) :: pending
-        integer(i4)                     :: rc, target
-        integer(i8)                     :: time
-        type(report_type)               :: report
+        integer(i4)                  :: rc, target
+        integer(i8)                  :: time
+        type(report_type)            :: report
 
         if (len(line) > CONST_COMMAND_LEN) then
             call report_add(report, 'MESSAGE MUST FIT IN 70 CHARACTERS.')

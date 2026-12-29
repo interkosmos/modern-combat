@@ -209,13 +209,13 @@ contains
         integer(i4),      intent(in)    :: owner_id
         integer(i4),      intent(out)   :: status
 
-        integer(i4) :: index
+        integer(i4) :: i
 
         status = WORLD_ERROR
         if (owner_id <= 0) return
 
-        do index= 1, size(world%ships)
-            associate (ship => world%ships(index))
+        do i = 1, size(world%ships)
+            associate (ship => world%ships(i))
                 if (ship%owner_id /= owner_id) cycle
 
                 ship   = ship_type()
@@ -233,7 +233,7 @@ contains
         integer(i4),      intent(out)   :: ship
         integer(i4),      intent(out)   :: status
 
-        integer(i4) :: index
+        integer(i4) :: i
 
         ship   = 0
         status = WORLD_ERROR
@@ -243,12 +243,12 @@ contains
 
         status = WORLD_FULL
 
-        do index = 1, size(world%ships)
-            if (world%ships(index)%owner_id /= 0) cycle
+        do i = 1, size(world%ships)
+            if (world%ships(i)%owner_id /= 0) cycle
 
-            world%ships(index) = ship_type(owner_id=owner_id)
+            world%ships(i) = ship_type(owner_id=owner_id)
 
-            ship   = index
+            ship   = i
             status = WORLD_OK
 
             return
@@ -339,12 +339,12 @@ contains
         integer(i8),      intent(in)    :: time
         integer(i4),      intent(out)   :: status
 
-        integer(i4) :: index, rc
+        integer(i4) :: i, rc
 
         status = WORLD_ERROR
 
-        do index = 1, size(world%ships)
-            associate (ship => world%ships(index))
+        do i = 1, size(world%ships)
+            associate (ship => world%ships(i))
                 if (.not. ship%active) cycle
 
                 call resource_update(ship, time, rc)

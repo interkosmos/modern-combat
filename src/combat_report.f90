@@ -74,14 +74,14 @@ contains
         report%length = report%length + count
     end subroutine report_add
 
-    pure subroutine report_gorn_entry(index, report)
-        integer(i4),       intent(in)    :: index
+    pure subroutine report_gorn_entry(slot, report)
+        integer(i4),       intent(in)    :: slot
         type(report_type), intent(inout) :: report
 
         character(80) :: line
 
-        if (index < 1 .or. index > CONST_GORN_BASES) return
-        write (line, '("GORN BASE", i2, " JUST ENTERED THE COMBAT ZONE.")') index
+        if (slot < 1 .or. slot > CONST_GORN_BASES) return
+        write (line, '("GORN BASE", i2, " JUST ENTERED THE COMBAT ZONE.")') slot
         call report_add(report, line)
     end subroutine report_gorn_entry
 
@@ -158,7 +158,7 @@ contains
         type(report_type), intent(inout) :: report
 
         character(128) :: line
-        integer(i4)    :: base, display_index, i
+        integer(i4)    :: base, display, i
         real(wp)       :: angle, distance, speed, vector(2)
 
         select case (mode)
@@ -169,14 +169,14 @@ contains
                     vector = world%ships(target)%motion%velocity - world%ships(ship)%motion%velocity
                     if (target == ship) vector = -world%ships(ship)%motion%velocity
 
-                    display_index = target
+                    display = target
                 else if (target > CONST_GORN_SHIP_OFFSET .and. target <= CONST_GORN_SHIP_OFFSET + size(world%gorns)) then
                     base = target - CONST_GORN_SHIP_OFFSET
                     if (.not. world%has_gorns .or. world%gorns(base)%respawn_at >= 0_i8) return
 
                     vector = world%gorns(base)%velocity - world%ships(ship)%motion%velocity
 
-                    display_index = CONST_MAX_SHIPS + base ! Map Gorn target 21–24 to XV(16–19) and print that index.
+                    display = CONST_MAX_SHIPS + base ! Map Gorn target 21–24 to XV(16–19) and print that index.
                 else
                     return
                 end if
@@ -189,7 +189,7 @@ contains
                 end if
 
                 write (line, '(i2, 2(1x, f6.1, 1x, f5.0))') &
-                    display_index, signed_angle(angle) * DEGREES, speed, &
+                    display, signed_angle(angle) * DEGREES, speed, &
                     signed_angle(angle + CONST_PI) * DEGREES, -speed
 
                 call report_add(report, line)
@@ -613,7 +613,7 @@ contains
 
         character(10)  :: slots(HEADING_GROUP)
         character(128) :: line
-        integer(i4)    :: base, count, index, label, victim
+        integer(i4)    :: base, count, label, slot, victim
         integer(i8)    :: range
         real(wp)       :: azimuth, course, direction, distance, heading, remaining, vector(2)
 
@@ -639,11 +639,11 @@ contains
                 range     = int(min(distance, real(huge(0_i8), wp) / 2.0_wp), i8)
                 azimuth   = signed_angle(direction - world%ships(ship)%motion%heading)
                 course    = signed_angle(direction - CONST_PI - bearing(world%gorns(base)%velocity))
-                index     = gorn_target(world, base)
+                slot      = gorn_target(world, base)
                 remaining = 0.0_wp
 
-                if (index /= 0) then
-                    vector    = world%ships(index)%motion%position - world%gorns(base)%position
+                if (slot /= 0) then
+                    vector    = world%ships(slot)%motion%position - world%gorns(base)%position
                     remaining = signed_angle(direction - CONST_PI - bearing(vector))
                 end if
 
@@ -664,19 +664,19 @@ contains
 
             count = 0
 
-            do index = 1, size(world%ships)
-                if (index == ship .or. index == target .or. .not. world%ships(index)%active) cycle
+            do slot = 1, size(world%ships)
+                if (slot == ship .or. slot == target .or. .not. world%ships(slot)%active) cycle
 
-                vector   = world%ships(index)%motion%position - world%ships(ship)%motion%position
+                vector   = world%ships(slot)%motion%position - world%ships(ship)%motion%position
                 distance = norm2(vector)
                 range    = int(min(distance, real(huge(0_i8), wp) / 2.0_wp), i8)
 
                 if (range >= int(world%ships(ship)%sensor_range, i8)) cycle
 
-                heading = signed_angle(bearing(-vector) - world%ships(index)%motion%heading)
+                heading = signed_angle(bearing(-vector) - world%ships(slot)%motion%heading)
                 count   = count + 1
 
-                write (slots(count), '(i2, "/", f6.1, ")")') index, heading * DEGREES
+                write (slots(count), '(i2, "/", f6.1, ")")') slot, heading * DEGREES
 
                 if (count == size(slots)) then
                     call report_heading_group(slots, count, world%ships(ship)%headers, report)

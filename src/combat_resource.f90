@@ -174,7 +174,7 @@ contains
         real(wp),        intent(in)    :: acceleration
         logical,         intent(in)    :: repairing
 
-        integer(i4) :: index, used
+        integer(i4) :: i, used
         real(wp)    :: charge, heat, heat_rate, old_heat, overheat_seconds
 
         old_heat = real(ship%heat, wp) + ship%heat_fraction
@@ -220,9 +220,9 @@ contains
 
         call repair_damage(ship%damage, ship%repair_credit(1), ship%repair_rate(1) * seconds)
 
-        do index = 1, 2
-            call repair_damage(ship%shield_damage(index), ship%repair_credit(index + 1), ship%repair_rate(index + 1) * seconds)
-            ship%shield_power(index) = min(ship%desired_shield(index), (CONST_MAX_DAMAGE - ship%shield_damage(index)) / 4)
+        do i = 1, 2
+            call repair_damage(ship%shield_damage(i), ship%repair_credit(i + 1), ship%repair_rate(i + 1) * seconds)
+            ship%shield_power(i) = min(ship%desired_shield(i), (CONST_MAX_DAMAGE - ship%shield_damage(i)) / 4)
         end do
     end subroutine advance_interval
 
@@ -231,15 +231,15 @@ contains
         integer(i8),     intent(in)    :: start_time
         integer(i8),     intent(inout) :: boundary
 
-        integer(i4) :: index
+        integer(i4) :: i
         integer(i8) :: ticks
         real(wp)    :: seconds
 
-        do index = 1, 2
-            if (ship%shield_damage(index) <= 0) cycle
-            if (ship%repair_rate(index + 1) <= 0.0_wp) cycle
+        do i = 1, 2
+            if (ship%shield_damage(i) <= 0) cycle
+            if (ship%repair_rate(i + 1) <= 0.0_wp) cycle
 
-            seconds = max(0.0_wp, 1.0_wp - ship%repair_credit(index + 1)) / ship%repair_rate(index + 1)
+            seconds = max(0.0_wp, 1.0_wp - ship%repair_credit(i + 1)) / ship%repair_rate(i + 1)
             if (seconds >= real(boundary - start_time, wp) / real(CLOCK_TICKS_PER_SECOND, wp)) cycle
 
             ticks    = max(1_i8, ceiling(seconds * real(CLOCK_TICKS_PER_SECOND, wp), kind=i8))

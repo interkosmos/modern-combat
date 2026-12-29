@@ -20,10 +20,11 @@ module combat_command
     integer(i4), parameter, public :: COMMAND_DEPART_NONE   = 0
     integer(i4), parameter, public :: COMMAND_DEPART_POWER  = 1
     integer(i4), parameter, public :: COMMAND_DEPART_SELF   = 2
-    integer(i4), parameter, public :: COMMAND_ERROR         = 3
-    integer(i4), parameter, public :: COMMAND_INVALID       = 1
+
     integer(i4), parameter, public :: COMMAND_OK            = 0
+    integer(i4), parameter, public :: COMMAND_INVALID       = 1
     integer(i4), parameter, public :: COMMAND_UNIMPLEMENTED = 2
+    integer(i4), parameter, public :: COMMAND_ERROR         = 3
 
     ! Private parameters.
     integer(i4), parameter :: MAX_WEAPON_ACTIONS = 3
@@ -46,7 +47,7 @@ contains
     ! PUBLIC PROCEDURES
     ! **************************************************************************
     subroutine command_execute(world, ship, line, time, report, depart, status, hits, gorn_hits, departure_reason)
-        type(world_type),     intent(inout)         :: world
+        type(world_type),      intent(inout)         :: world
         integer(i4),           intent(in)            :: ship
         character(*),          intent(in)            :: line
         integer(i8),           intent(in)            :: time

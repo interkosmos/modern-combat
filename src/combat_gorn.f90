@@ -71,7 +71,6 @@ contains
         integer(i8) :: repair_at
         real(wp)    :: bearing, difference, distance, vector(2)
 
-        hit    = gorn_hit_type()
         status = GORN_ERROR
 
         if (.not. world%has_gorns) return
